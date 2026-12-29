@@ -1,136 +1,109 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { BgSymbols } from '../components/TopNav.jsx';
+import { AUDIO_MAP } from '../audioMap.js';
+import { narrate, stopNarration, playClickSound } from '../audio.js';
 
-export function IntroModal({ onBegin }) {
+export function IntroModal({ muted, onBegin }) {
+  useEffect(() => {
+    if (!muted) {
+      narrate(AUDIO_MAP.story_1, true);
+    }
+    const triggerOnFirstGesture = () => {
+      if (!muted) {
+        narrate(AUDIO_MAP.story_1, true);
+      }
+      window.removeEventListener('pointerdown', triggerOnFirstGesture);
+    };
+    window.addEventListener('pointerdown', triggerOnFirstGesture, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', triggerOnFirstGesture);
+      stopNarration();
+    };
+  }, [muted]);
+
+  const phases = [
+    { name: 'Wonder', sub: 'Spark Question', icon: '🔍', box: 'border-purple-400/20', circle: 'border-purple-400 bg-purple-950/90 text-purple-200 shadow-[0_0_12px_rgba(192,132,252,0.5)]', subCls: 'text-purple-200' },
+    { name: 'Story', sub: '3 Sections (A, B, C)', icon: '📖', box: 'border-amber-400/20', circle: 'border-amber-400 bg-amber-950/90 text-amber-200 shadow-[0_0_12px_rgba(251,191,36,0.5)]', subCls: 'text-amber-200' },
+    { name: 'Simulate', sub: '3 Labs (A, B, C)', icon: '🧪', box: 'border-teal-400/20', circle: 'border-teal-400 bg-teal-950/90 text-teal-200 shadow-[0_0_12px_rgba(45,212,191,0.5)]', subCls: 'text-teal-200' },
+    { name: 'Play', sub: '10 Worlds', icon: '🎮', box: 'border-emerald-400/20', circle: 'border-emerald-400 bg-emerald-950/90 text-emerald-200 shadow-[0_0_12px_rgba(52,211,153,0.5)]', subCls: 'text-emerald-200' },
+    { name: 'Reflect', sub: 'Recap & Score', icon: '📝', box: 'border-indigo-400/20', circle: 'border-indigo-400 bg-indigo-950/90 text-indigo-200 shadow-[0_0_12px_rgba(129,140,248,0.5)]', subCls: 'text-indigo-200' }
+  ];
+
   return (
-    <div className="w-screen h-screen flex flex-col items-center justify-center p-2 sm:p-4 relative overflow-hidden select-none z-10">
+    <div className="w-full h-full flex-1 min-h-0 flex flex-col items-center justify-center p-3 sm:p-5 relative overflow-hidden select-none z-10">
       <BgSymbols />
 
-      {/* Main Intro Content Card with Fluid Viewport Constraints & Enlarged Grade 4/5 Typography */}
-      <div className="relative w-full max-w-5xl max-h-[96vh] flex flex-col items-center text-center fade-in-up z-20 my-auto justify-between overflow-hidden">
-        {/* Pill Badge */}
-        <div className="bg-[#1c0d38] border-2 border-amber-400/50 text-amber-300 text-[clamp(0.95rem,1.9vh,1.3rem)] font-900 px-6 py-1.5 rounded-full shadow-lg mb-1.5 tracking-wide shrink-0">
-          ✨ MOE Curriculum · Grade 7
+      <div className="relative w-full max-w-4xl max-h-[95dvh] flex flex-col items-center text-center fade-in-up z-20 my-auto justify-between overflow-y-auto py-1">
+        {/* Curriculum Pill Badge */}
+        <div className="bg-[#1c0d38] border-2 border-amber-400/50 text-amber-300 text-xs sm:text-sm font-extrabold px-5 py-1 rounded-full shadow-lg mb-2 tracking-wide shrink-0">
+          ✨ Grade 7 · Guess, Check &amp; Equations
         </div>
 
         {/* Title */}
-        <h1 className="font-display font-900 text-[clamp(2.5rem,6.5vh,4.8rem)] text-white text-center leading-tight tracking-tight mb-1.5 shrink-0">
-          Guess, Check &{" "}
-          <span className="text-[#facc15] font-900 block drop-shadow-[0_0_28px_rgba(250,204,21,0.7)]">
-            Equations
+        <h1 className="font-display font-black text-4xl sm:text-5xl md:text-6xl text-white text-center leading-tight tracking-tight mb-2 shrink-0">
+          Guess, Check &amp;
+          <span className="text-amber-300 font-black block drop-shadow-[0_4px_16px_rgba(250,204,21,0.45)] mt-0.5">
+            Equations Quest
           </span>
         </h1>
 
         {/* Mascot Avatar & Speech Pill */}
-        <div className="flex items-center gap-3.5 mb-2 shrink-0">
-          <div className="w-[clamp(2.8rem,5vh,3.6rem)] h-[clamp(2.8rem,5vh,3.6rem)] rounded-full bg-[#facc15] p-0.5 shadow-[0_0_22px_rgba(250,204,21,0.8)] flex items-center justify-center text-[clamp(1.6rem,3vh,2.2rem)] shrink-0">
+        <div className="flex items-center gap-2.5 mb-2.5 shrink-0">
+          <div className="w-10 h-10 rounded-2xl bg-amber-400/20 border-2 border-amber-400 text-amber-300 flex items-center justify-center text-xl shadow-[0_0_16px_rgba(250,204,21,0.4)] shrink-0">
             🕵️
           </div>
-          <div className="bg-white rounded-full px-7 py-2 text-[#0c031d] font-display font-900 text-[clamp(1rem,2vh,1.3rem)] shadow-lg">
-            Ready to crack the mystery numbers? 🎉
+          <div className="bg-white rounded-full px-5 py-1.5 text-[#0c031d] font-display font-extrabold text-xs sm:text-sm md:text-base shadow-xl flex items-center gap-1.5">
+            <span>Ready to crack mystery numbers &amp; equations?</span>
+            <span>🎯</span>
           </div>
+          {!muted && (
+            <button
+              onClick={() => {
+                playClickSound();
+                narrate(AUDIO_MAP.story_1, true);
+              }}
+              title="Listen to Alice"
+              className="w-9 h-9 rounded-full bg-[#1c0d38] border border-amber-400/50 text-amber-300 hover:scale-105 transition flex items-center justify-center cursor-pointer shadow-md"
+            >
+              🔊
+            </button>
+          )}
         </div>
 
         {/* Subtitle text */}
-        <p className="text-slate-100 text-[clamp(1rem,2.2vh,1.35rem)] max-w-3xl text-center leading-snug mb-2.5 font-extrabold drop-shadow-sm shrink-0">
-          Join Zara on a journey to make smart guesses, check them, and crack any equation — using tables, balance scales, and the power of algebra!
+        <p className="text-slate-200 text-xs sm:text-sm md:text-base max-w-2xl text-center leading-relaxed mb-3 font-semibold drop-shadow-sm shrink-0">
+          Join Zara and Leo on a real-world quest to make smart guesses, balance mystery parcels, and solve any equation step by step!
         </p>
 
-        {/* YOUR LEARNING JOURNEY Flow Card */}
-        <div className="w-full max-w-3xl bg-[#14082c]/95 border-2 border-purple-400/40 rounded-2xl p-[clamp(0.7rem,1.8vh,1.5rem)] shadow-2xl backdrop-blur-md flex flex-col items-center mb-2.5 shrink-0">
-          <p className="text-[#facc15] text-[clamp(0.85rem,1.7vh,1.1rem)] font-display font-900 tracking-wider text-center mb-2.5">
-            YOUR LEARNING JOURNEY
+        {/* YOUR 5-PHASE LEARNING JOURNEY Card (Matches Reference Zip Layout) */}
+        <div className="w-full max-w-3xl bg-[#14082c]/95 border-2 border-purple-400/40 rounded-3xl p-3.5 sm:p-4 shadow-2xl backdrop-blur-md flex flex-col items-center mb-4 shrink-0">
+          <p className="text-amber-400 text-xs sm:text-sm font-display font-extrabold tracking-wider text-center mb-3 uppercase">
+            YOUR 5-PHASE EQUATION QUEST
           </p>
 
-          {/* Top Row: Wonder -> Story -> Simulate */}
-          <div className="flex items-center justify-center gap-[clamp(0.8rem,2.8vw,2.5rem)] w-full mb-2.5">
-            {/* Wonder */}
-            <div className="flex flex-col items-center text-center">
-              <div className="w-[clamp(2.5rem,4.5vh,3.2rem)] h-[clamp(2.5rem,4.5vh,3.2rem)] rounded-full border-2 border-purple-400 bg-purple-950/90 text-purple-200 flex items-center justify-center text-[clamp(1.1rem,2.2vh,1.5rem)] shadow-[0_0_16px_rgba(192,132,252,0.65)] mb-0.5">
-                🔍
+          <div className="grid grid-cols-5 gap-2 sm:gap-3 w-full text-center">
+            {phases.map(p => (
+              <div key={p.name} className={`flex flex-col items-center p-1.5 rounded-2xl bg-white/5 border ${p.box}`}>
+                <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex items-center justify-center text-base mb-1 ${p.circle}`}>
+                  {p.icon}
+                </div>
+                <p className="font-display font-extrabold text-white text-xs sm:text-sm">{p.name}</p>
+                <p className={`${p.subCls} text-[10px] sm:text-xs font-bold leading-tight mt-0.5`}>{p.sub}</p>
               </div>
-              <p className="font-display font-900 text-white text-[clamp(0.95rem,1.9vh,1.25rem)] leading-tight">Wonder</p>
-              <p className="text-slate-200 text-[clamp(0.75rem,1.4vh,0.95rem)] font-extrabold">Spark curiosity</p>
-            </div>
-            <span className="text-amber-400 font-black text-[clamp(1rem,2vh,1.3rem)] mb-3">→</span>
-
-            {/* Story */}
-            <div className="flex flex-col items-center text-center">
-              <div className="w-[clamp(2.5rem,4.5vh,3.2rem)] h-[clamp(2.5rem,4.5vh,3.2rem)] rounded-full border-2 border-amber-400 bg-amber-950/90 text-amber-200 flex items-center justify-center text-[clamp(1.1rem,2.2vh,1.5rem)] shadow-[0_0_16px_rgba(251,191,36,0.65)] mb-0.5">
-                📖
-              </div>
-              <p className="font-display font-900 text-white text-[clamp(0.95rem,1.9vh,1.25rem)] leading-tight">Story</p>
-              <p className="text-slate-200 text-[clamp(0.75rem,1.4vh,0.95rem)] font-extrabold">Hear the tale</p>
-            </div>
-            <span className="text-amber-400 font-black text-[clamp(1rem,2vh,1.3rem)] mb-3">→</span>
-
-            {/* Simulate */}
-            <div className="flex flex-col items-center text-center">
-              <div className="w-[clamp(2.5rem,4.5vh,3.2rem)] h-[clamp(2.5rem,4.5vh,3.2rem)] rounded-full border-2 border-teal-400 bg-teal-950/90 text-teal-200 flex items-center justify-center text-[clamp(1.1rem,2.2vh,1.5rem)] shadow-[0_0_16px_rgba(45,212,191,0.65)] mb-0.5">
-                🧪
-              </div>
-              <p className="font-display font-900 text-white text-[clamp(0.95rem,1.9vh,1.25rem)] leading-tight">Simulate</p>
-              <p className="text-slate-200 text-[clamp(0.75rem,1.4vh,0.95rem)] font-extrabold">Explore & discover</p>
-            </div>
-          </div>
-
-          {/* Bottom Row: Practice -> Reflect */}
-          <div className="flex items-center justify-center gap-[clamp(1.5rem,4vw,4rem)] w-full">
-            {/* Practice */}
-            <div className="flex flex-col items-center text-center">
-              <div className="w-[clamp(2.5rem,4.5vh,3.2rem)] h-[clamp(2.5rem,4.5vh,3.2rem)] rounded-full border-2 border-emerald-400 bg-emerald-950/90 text-emerald-200 flex items-center justify-center text-[clamp(1.1rem,2.2vh,1.5rem)] shadow-[0_0_16px_rgba(52,211,153,0.65)] mb-0.5">
-                🎮
-              </div>
-              <p className="font-display font-900 text-white text-[clamp(0.95rem,1.9vh,1.25rem)] leading-tight">Practice</p>
-              <p className="text-slate-200 text-[clamp(0.75rem,1.4vh,0.95rem)] font-extrabold">Test your skills</p>
-            </div>
-            <span className="text-amber-400 font-black text-[clamp(1rem,2vh,1.3rem)] mb-3">→</span>
-
-            {/* Reflect */}
-            <div className="flex flex-col items-center text-center">
-              <div className="w-[clamp(2.5rem,4.5vh,3.2rem)] h-[clamp(2.5rem,4.5vh,3.2rem)] rounded-full border-2 border-indigo-400 bg-indigo-950/90 text-indigo-200 flex items-center justify-center text-[clamp(1.1rem,2.2vh,1.5rem)] shadow-[0_0_16px_rgba(129,140,248,0.65)] mb-0.5">
-                📝
-              </div>
-              <p className="font-display font-900 text-white text-[clamp(0.95rem,1.9vh,1.25rem)] leading-tight">Reflect</p>
-              <p className="text-slate-200 text-[clamp(0.75rem,1.4vh,0.95rem)] font-extrabold">What did you learn?</p>
-            </div>
+            ))}
           </div>
         </div>
 
         {/* Begin Button */}
         <button
-          onClick={onBegin}
-          className="btn-gold text-[clamp(1.25rem,2.8vh,1.65rem)] font-900 py-[clamp(0.7rem,1.7vh,1.1rem)] px-[clamp(2.5rem,6vw,4.5rem)] mb-2.5 shadow-[0_0_35px_rgba(250,204,21,0.85)] hover:scale-105 transition cursor-pointer shrink-0"
+          onClick={() => {
+            playClickSound();
+            onBegin();
+          }}
+          className="btn-gold font-display font-black text-lg sm:text-xl px-12 py-3.5 rounded-full shadow-[0_0_24px_rgba(250,204,21,0.55)] hover:scale-105 transition cursor-pointer shrink-0"
         >
-          🚀 Begin Your Journey!
+          Begin Quest 🚀
         </button>
-
-        {/* 3 Bottom Feature Cards */}
-        <div className="grid grid-cols-3 gap-3 w-full max-w-3xl shrink-0">
-          <div className="bg-[#14082c]/95 border-2 border-purple-400/35 rounded-xl p-[clamp(0.45rem,1.3vh,0.95rem)] flex flex-col items-center justify-center text-center w-full hover:border-purple-300 transition">
-            <div className="w-[clamp(2rem,3.5vh,2.6rem)] h-[clamp(2rem,3.5vh,2.6rem)] rounded-lg bg-blue-500/30 text-blue-300 flex items-center justify-center text-[clamp(1rem,2vh,1.3rem)] mb-0.5 font-bold">
-              🎯
-            </div>
-            <span className="font-display font-900 text-white text-[clamp(0.85rem,1.7vh,1.15rem)]">Guess &amp; Check</span>
-            <span className="text-slate-200 text-[clamp(0.75rem,1.4vh,0.95rem)] font-extrabold">Guess · Check · Improve</span>
-          </div>
-
-          <div className="bg-[#14082c]/95 border-2 border-purple-400/35 rounded-xl p-[clamp(0.45rem,1.3vh,0.95rem)] flex flex-col items-center justify-center text-center w-full hover:border-purple-300 transition">
-            <div className="w-[clamp(2rem,3.5vh,2.6rem)] h-[clamp(2rem,3.5vh,2.6rem)] rounded-lg bg-rose-500/30 text-rose-300 flex items-center justify-center text-[clamp(1rem,2vh,1.3rem)] mb-0.5 font-bold">
-              🧪
-            </div>
-            <span className="font-display font-900 text-white text-[clamp(0.85rem,1.7vh,1.15rem)]">Simulations</span>
-            <span className="text-slate-200 text-[clamp(0.75rem,1.4vh,0.95rem)] font-extrabold">Interactive labs</span>
-          </div>
-
-          <div className="bg-[#14082c]/95 border-2 border-purple-400/35 rounded-xl p-[clamp(0.45rem,1.3vh,0.95rem)] flex flex-col items-center justify-center text-center w-full hover:border-purple-300 transition">
-            <div className="w-[clamp(2rem,3.5vh,2.6rem)] h-[clamp(2rem,3.5vh,2.6rem)] rounded-lg bg-amber-500/30 text-amber-300 flex items-center justify-center text-[clamp(1rem,2vh,1.3rem)] mb-0.5 font-bold">
-              🏆
-            </div>
-            <span className="font-display font-900 text-white text-[clamp(0.85rem,1.7vh,1.15rem)]">10 Game Worlds</span>
-            <span className="text-slate-200 text-[clamp(0.75rem,1.4vh,0.95rem)] font-extrabold">XP & awards</span>
-          </div>
-        </div>
       </div>
     </div>
   );

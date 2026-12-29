@@ -1,92 +1,67 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { BgSymbols } from '../components/TopNav.jsx';
 import { AUDIO_MAP } from '../audioMap.js';
-import { narrate, stopNarration } from '../audio.js';
+import { narrate, stopNarration, playClickSound } from '../audio.js';
 
-const STORY_SLIDES = [
+const STORY_SECTIONS = [
   {
-    id: 1,
-    title: "The Secret Art of Smart Guessing",
-    audioKey: "story_1",
-    image: "/assets/images/slide1.png",
-    body: "Every great problem solver starts the same way: with a guess! Detectives, engineers, and scientists all make a smart guess, check it, and then improve it. Today we will use that superpower to crack mystery numbers and equations.",
-    quote: "A wrong guess is a clue, not a failure!",
-    bubble: "Let's turn smart guesses into answers!"
-  },
-  {
-    id: 2,
-    title: "Guess → Check → Improve",
-    audioKey: "story_2",
-    image: "/assets/images/slide2.png",
-    body: "Guess and check has three steps. First, GUESS a sensible number. Second, CHECK it in the problem. Third, IMPROVE: if the result is too low, guess higher. If it is too high, guess lower. Repeat until it fits!",
-    quote: "Too low → go higher.  Too high → go lower.",
-    bubble: "Every check tells you which way to go!"
-  },
-  {
-    id: 3,
-    title: "Organise with a Guess-and-Check Table",
+    section: 'A',
+    panel: 1,
+    title: "Guess, Check & Improve at the School Fair",
     audioKey: "story_3",
-    image: "/assets/images/slide3.png",
-    body: "Leo sold 12 tickets for $69. Adult tickets cost $7 and child tickets cost $4. Guess 5 adults: $63, too low. Guess 8 adults: $72, too high. Guess 7 adults: $69. Perfect!",
-    quote: "Table it: Guess | Check | Too low / Too high / ✓",
-    bubble: "A table keeps your guesses neat and your thinking clear!"
+    image: "/assets/images/story_a.jpg",
+    imageEmoji: "🎟️",
+    imageBg: "#2d1b6b",
+    text: "Zara and Leo are running the School Movie Night ticket booth! They sold 12 tickets for $69. Adult tickets cost $7 and child tickets cost $4. Instead of guessing wildly, they organise a Guess & Check table: 5 adults gives $63 (too low), 8 adults gives $72 (too high), and 7 adults gives $69 (spot on!). Every wrong guess narrows down the right answer!",
+    highlight: "Too low → go higher. Too high → go lower. Every check is a clue!",
+    character: "Zara",
+    characterEmoji: "👧",
+    bubble: "A wrong guess isn't a mistake — it points us straight toward the answer!"
   },
   {
-    id: 4,
-    title: "What Is an Equation?",
-    audioKey: "story_4",
-    image: "/assets/images/slide4.png",
-    body: "An equation is like a balance. The equals sign says both sides weigh the same. In x + 7 = 15, the letter x is a mystery number. The solution is the value of x that keeps the balance perfect.",
-    quote: "Solution = the value that makes both sides equal.",
-    bubble: "x = 8 works because 8 + 7 = 15!"
-  },
-  {
-    id: 5,
-    title: "Guess & Check on an Equation",
+    section: 'B',
+    panel: 2,
+    title: "Balancing Mystery Parcels & Equations",
     audioKey: "story_5",
     image: "/assets/images/slide5.png",
-    body: "Let's crack 3x + 5 = 32. Try x = 6: 3 × 6 + 5 = 23, too low! Try x = 10: 3 × 10 + 5 = 35, too high! Try x = 9: 27 + 5 = 32. Balanced!",
-    quote: "x = 9 makes 3x + 5 = 32 true.",
-    bubble: "The gap between results tells you how far to move!"
+    imageEmoji: "⚖️",
+    imageBg: "#1a0f4e",
+    text: "At the School Science Fair, an equation works just like a two-pan balance scale. The equals sign (=) means both pans weigh the exact same! In 3x + 5 = 32, x is the mystery weight. Trying x = 6 gives 23 (too light!). Trying x = 10 gives 35 (too heavy!). Trying x = 9 gives 32 — perfectly balanced! For tougher puzzles like x² = 30, trap x between too-low (5) and too-high (6), then zoom in!",
+    highlight: "An equation stays balanced only when both sides equal the exact same value!",
+    character: "Leo",
+    characterEmoji: "👦",
+    bubble: "Watch the scale tip! Too light means guess bigger; too heavy means guess smaller."
   },
   {
-    id: 6,
-    title: "Squeeze the Answer & Zoom In",
-    audioKey: "story_6",
-    image: "/assets/images/slide6.png",
-    body: "Trap the answer between a guess that is too low and one that is too high, then test the middle. For x² = 30: 5² = 25 (low) and 6² = 36 (high), so x is between 5 and 6. Zoom in: 5.4² = 29.16 and 5.5² = 30.25, so x ≈ 5.5.",
-    quote: "Squeeze the gap until the answer pops out!",
-    bubble: "Each guess shrinks the search zone!"
-  },
-  {
-    id: 7,
-    title: "From Guessing to Algebra",
+    section: 'C',
+    panel: 3,
+    title: "From Real Stories to Equations",
     audioKey: "story_7",
     image: "/assets/images/slide7.png",
-    body: "Back to the tickets: let x = adult tickets. Then 7x + 4(12 − x) = 69. Simplify: 3x + 48 = 69, so 3x = 21 and x = 7. Do the same thing to both sides to keep the balance, then check your answer!",
-    quote: "Balance rule: whatever you do to one side, do to the other.",
-    bubble: "Always check by putting your answer back in!"
-  },
-  {
-    id: 8,
-    title: "Step Into the Simulation Lab!",
-    audioKey: "story_8",
-    image: "/assets/images/slide8.png",
-    body: "Awesome job! You now know how to guess, check, and improve, and how equations stay balanced. Now step into the lab to weigh mystery bags, squeeze number zones, and solve puzzles on your own!",
-    quote: "Ready to test your guess-and-check skills?",
-    bubble: "Click below to enter the interactive lab!"
+    imageEmoji: "🕵️",
+    imageBg: "#0d0a2e",
+    text: "How do math detectives crack multi-clue puzzles fast? Turn the real-world story into an equation! Back at the ticket booth, if x = adult tickets, then 7x + 4(12 − x) = 69, which simplifies to 3x + 48 = 69. Taking 48 from both sides leaves 3x = 21, so x = 7. Whether it's charity jar coins, weekly savings, or a garden fence, always check by plugging your answer back in!",
+    highlight: "Write the equation from the clues, test smart guesses, and check your answer!",
+    character: "Maya",
+    characterEmoji: "👩‍🔬",
+    bubble: "Do the same thing to both sides to keep the balance — then verify!"
   }
 ];
 
 export function StoryPhase({ muted, onDone, onSlideChange }) {
   const [slideIdx, setSlideIdx] = useState(0);
-  const slide = STORY_SLIDES[slideIdx];
+  const [imageError, setImageError] = useState(false);
+  const slide = STORY_SECTIONS[slideIdx];
+
+  const slideChangeRef = useRef(onSlideChange);
+  slideChangeRef.current = onSlideChange;
 
   useEffect(() => {
-    if (onSlideChange) {
-      onSlideChange(slideIdx + 1, STORY_SLIDES.length);
+    if (slideChangeRef.current) {
+      slideChangeRef.current(slideIdx + 1, STORY_SECTIONS.length);
     }
-  }, [slideIdx, onSlideChange]);
+    setImageError(false);
+  }, [slideIdx]);
 
   useEffect(() => {
     const audioData = AUDIO_MAP[slide.audioKey];
@@ -94,10 +69,11 @@ export function StoryPhase({ muted, onDone, onSlideChange }) {
       narrate(audioData, !muted);
     }
     return () => stopNarration();
-  }, [slideIdx, muted]);
+  }, [slideIdx, muted, slide.audioKey]);
 
   const goNext = () => {
-    if (slideIdx < STORY_SLIDES.length - 1) {
+    playClickSound();
+    if (slideIdx < STORY_SECTIONS.length - 1) {
       setSlideIdx(i => i + 1);
     } else {
       onDone();
@@ -105,87 +81,139 @@ export function StoryPhase({ muted, onDone, onSlideChange }) {
   };
 
   const goPrev = () => {
+    playClickSound();
     if (slideIdx > 0) setSlideIdx(i => i - 1);
   };
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col items-center justify-center p-3 sm:p-5 relative overflow-hidden select-none z-10">
+    <div className="flex-1 min-h-0 flex flex-col items-center justify-center p-2 sm:p-4 relative overflow-hidden select-none z-10">
       <BgSymbols />
 
-      {/* Main Story Card with Maximum Grade 4 Visual Legibility & Scaled Image */}
-      <div className="w-full max-w-5xl max-h-[92vh] bg-[#160b36]/95 border-2 border-purple-400/40 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-md grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-10 items-center fade-in-up z-20 my-auto overflow-hidden">
-        {/* Left Column: Extra Large Image Illustration */}
-        <div className="relative rounded-3xl overflow-hidden shadow-2xl border-2 border-white/20 h-80 sm:h-[420px] md:h-[450px] w-full bg-black/40 flex items-center justify-center shrink-0">
-          <img
-            src={slide.image}
-            alt={slide.title}
-            className="w-full h-full object-cover rounded-3xl hover:scale-105 transition-transform duration-500"
-          />
-        </div>
-
-        {/* Right Column: Extra Large Typography & Callout Pills */}
-        <div className="flex flex-col items-start text-left justify-center gap-[18px] overflow-y-auto max-h-full py-1">
-          {/* Slide Title */}
-          <h2 className="font-display font-900 text-3xl sm:text-4xl md:text-5xl text-amber-400 leading-tight drop-shadow-md">
-            {slide.title}
-          </h2>
-
-          {/* Body Narrative */}
-          <p className="text-slate-100 text-xl sm:text-2xl leading-relaxed font-extrabold drop-shadow-sm">
-            {slide.body}
-          </p>
-
-          {/* Pull-Quote Sparkle Pill */}
-          <div className="w-full bg-[#1e0e45] border-2 border-amber-400/60 rounded-2xl px-6 py-3.5 text-center text-amber-300 font-display font-900 text-lg sm:text-xl flex items-center justify-center gap-3 shadow-lg">
-            <span className="shrink-0 text-2xl">✨</span>
-            <span className="leading-snug">"{slide.quote}"</span>
-            <span className="shrink-0 text-2xl">✨</span>
+      {/* Main Story Glass Card — Reference Zip Layout (No vertical scroll overflow) */}
+      <div className="story-card-container w-full max-w-5xl h-full bg-[#160b36]/95 border-2 border-purple-400/40 rounded-3xl p-4 sm:p-6 shadow-2xl backdrop-blur-md flex flex-col justify-between fade-in-up z-20 my-auto overflow-hidden">
+        {/* Top Header Row: Section Counter & Title + 3 Section Pills (A, B, C) */}
+        <div className="w-full flex items-center justify-between border-b border-white/15 pb-2.5 shrink-0">
+          <div className="flex items-center gap-2.5">
+            <span className="bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+              Section {slide.section}
+            </span>
+            <span className="text-amber-400 text-sm sm:text-base font-black uppercase tracking-wider">
+              Slide {slide.panel} of {STORY_SECTIONS.length}
+            </span>
+            <span className="text-white/30 hidden sm:inline">•</span>
+            <span className="text-purple-300 text-sm sm:text-base font-extrabold hidden sm:inline">
+              Zara &amp; Leo's Mystery Desk
+            </span>
           </div>
 
-          {/* Mascot Speech Bubble Pill */}
-          <div className="flex items-center gap-4 w-full mt-1">
-            <div className="w-16 h-16 rounded-full bg-amber-400 flex items-center justify-center text-4xl shadow-lg shrink-0">
-              🦁
+          <div className="flex items-center gap-2">
+            {STORY_SECTIONS.map((s, i) => (
+              <button
+                key={s.section}
+                onClick={() => {
+                  playClickSound();
+                  setSlideIdx(i);
+                }}
+                className={`h-7 px-3 rounded-full font-display font-black text-xs transition-all cursor-pointer ${
+                  i === slideIdx
+                    ? 'bg-amber-400 text-slate-950 shadow-[0_0_12px_rgba(250,204,21,0.75)]'
+                    : 'bg-white/15 text-slate-200 hover:bg-white/30'
+                }`}
+                title={`Go to Section ${s.section}: ${s.title}`}
+              >
+                {s.section}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Middle Two-Column Body Content (Matches Reference Zip StoryPhase) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6 items-stretch flex-1 min-h-0 py-2.5 overflow-hidden">
+          {/* Left Column: Graphic Illustration + Character Dialogue Bubble */}
+          <div className="md:col-span-5 flex flex-col h-full justify-between gap-3 overflow-hidden">
+            <div className="relative rounded-2xl overflow-hidden shadow-xl border-2 border-white/20 flex-1 w-full bg-black/40 flex items-center justify-center min-h-[170px]">
+              {!imageError ? (
+                <img
+                  key={slide.image}
+                  src={slide.image}
+                  alt={slide.title}
+                  onError={() => setImageError(true)}
+                  className="w-full h-full object-cover rounded-2xl hover:scale-105 transition-transform duration-700 ease-out"
+                />
+              ) : (
+                <div
+                  style={{ backgroundColor: slide.imageBg || '#1e0e45' }}
+                  className="w-full h-full flex flex-col items-center justify-center p-4 text-center select-none"
+                >
+                  <span className="text-5xl sm:text-6xl mb-2 drop-shadow-lg animate-bounce">
+                    {slide.imageEmoji}
+                  </span>
+                  <span className="font-display font-black text-lg sm:text-xl text-amber-300">
+                    {slide.title}
+                  </span>
+                </div>
+              )}
             </div>
-            <div className="bg-white text-[#0c031d] rounded-2xl px-7 py-3.5 font-display font-900 text-lg sm:text-xl shadow-xl flex-1 text-left leading-snug">
-              {slide.bubble}
+
+            {/* Character Dialogue Bubble */}
+            <div className="w-full bg-[#1e0e45]/95 border-2 border-amber-400/50 rounded-2xl px-3.5 py-2.5 flex items-center gap-3 backdrop-blur-md shadow-lg shrink-0">
+              <span className="text-2xl sm:text-3xl shrink-0">{slide.characterEmoji}</span>
+              <div className="text-left flex-1 min-w-0">
+                <span className="text-xs font-mono font-black text-amber-400 block tracking-wider uppercase mb-0.5">
+                  {slide.character}:
+                </span>
+                <span className="text-sm sm:text-base font-extrabold text-amber-100 leading-snug block">
+                  "{slide.bubble}"
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: Narrative Typography & Takeaway Pill */}
+          <div className="md:col-span-7 flex flex-col justify-between h-full gap-3 overflow-y-auto pr-1">
+            <div className="flex-1 flex flex-col justify-center">
+              <h2 className="font-display font-black text-2xl sm:text-3xl md:text-4xl text-amber-300 leading-tight mb-3 drop-shadow-[0_2px_12px_rgba(250,204,21,0.3)]">
+                {slide.title}
+              </h2>
+
+              <p className="text-slate-100 text-sm sm:text-base md:text-lg lg:text-[1.16rem] leading-relaxed sm:leading-loose font-bold tracking-normal">
+                {slide.text}
+              </p>
+            </div>
+
+            {/* Pull-Quote Sparkle Pill */}
+            <div className="w-full bg-[#200f48]/90 border-2 border-amber-400/60 rounded-2xl px-4 py-3 text-center text-amber-300 font-display font-black text-sm sm:text-base md:text-lg flex items-center justify-center gap-2.5 shadow-xl shrink-0">
+              <span className="text-lg">✨</span>
+              <span className="leading-snug">{slide.highlight}</span>
+              <span className="text-lg">✨</span>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Bottom Navigation Row: Back, Dots, Next */}
-      <div className="w-full max-w-4xl flex items-center justify-between mt-3 z-20 shrink-0">
-        <button
-          onClick={goPrev}
-          disabled={slideIdx === 0}
-          className="bg-[#1c0d3a]/90 hover:bg-[#2c1859] border-2 border-white/30 text-white font-display font-900 text-xl sm:text-2xl px-10 py-4 rounded-full cursor-pointer transition disabled:opacity-30 disabled:cursor-not-allowed shadow-xl hover:scale-105"
-        >
-          ← Back
-        </button>
+        {/* Bottom Navigation Buttons Row */}
+        <div className="w-full flex items-center justify-between pt-2.5 border-t border-white/15 shrink-0">
+          <button
+            onClick={goPrev}
+            disabled={slideIdx === 0}
+            className="btn-secondary text-sm sm:text-base font-extrabold px-6 py-2.5 rounded-full cursor-pointer transition disabled:opacity-30 disabled:cursor-not-allowed shadow-md"
+          >
+            ← Back
+          </button>
 
-        {/* Dots Indicator */}
-        <div className="flex items-center gap-3.5">
-          {STORY_SLIDES.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => setSlideIdx(i)}
-              className={`rounded-full transition-all cursor-pointer ${
-                i === slideIdx
-                  ? 'w-[18px] h-[18px] bg-amber-400 shadow-[0_0_18px_rgba(250,204,21,0.9)]'
-                  : 'w-3.5 h-3.5 bg-white/30 hover:bg-white/60'
-              }`}
-            />
-          ))}
+          <span className="text-xs sm:text-sm font-extrabold text-slate-300 hidden sm:inline">
+            Section {slide.section}: <strong className="text-white">{slide.title}</strong>
+          </span>
+
+          <button
+            onClick={goNext}
+            className="btn-gold font-display font-black text-sm sm:text-base px-7 py-2.5 rounded-full shadow-[0_0_20px_rgba(250,204,21,0.6)] hover:scale-105 transition cursor-pointer flex items-center gap-2"
+          >
+            <span>
+              {slideIdx === STORY_SECTIONS.length - 1 ? 'Enter Simulation Lab 🧪' : `Next: Section ${STORY_SECTIONS[slideIdx + 1].section}`}
+            </span>
+            <span>→</span>
+          </button>
         </div>
-
-        <button
-          onClick={goNext}
-          className="btn-gold text-xl sm:text-2xl px-11 py-4 font-900 flex items-center gap-2 shadow-[0_0_35px_rgba(250,204,21,0.85)] hover:scale-105"
-        >
-          <span>{slideIdx === STORY_SLIDES.length - 1 ? 'Enter Lab 🧪' : 'Next'}</span>
-          <span>→</span>
-        </button>
       </div>
     </div>
   );

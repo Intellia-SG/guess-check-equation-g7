@@ -5,28 +5,22 @@ import { IntroModal } from './stages/IntroPhase.jsx';
 import { WonderPhase } from './stages/WonderPhase.jsx';
 import { StoryPhase } from './stages/StoryPhase.jsx';
 import { SimulatePhase } from './stages/SimulatePhase.jsx';
-import { PracticeWorldSelect, PracticeQuiz } from './stages/PracticePhase.jsx';
+import { PlayWorldSelect, PlayQuiz } from './stages/PlayPhase.jsx';
 import { ReflectPhase, CelebrationScreen } from './stages/ReflectPhase.jsx';
 
 export function App() {
   const [phase, setPhase] = useState('intro');
   const [muted, setMutedState] = useState(false);
   const [xp, setXp] = useState(0);
+  const [simCompleted, setSimCompleted] = useState([false, false, false]);
   const [worldResults, setWorldResults] = useState(Array(10).fill(null));
   const [activeWorld, setActiveWorld] = useState(0);
   const [bestStreak, setBestStreak] = useState(0);
   const [done, setDone] = useState(false);
   const [storySlideInfo, setStorySlideInfo] = useState(null);
 
-  const completed = {
-    wonder: phase !== 'intro' && phase !== 'wonder',
-    story: !['intro', 'wonder', 'story'].includes(phase),
-    simulate: !['intro', 'wonder', 'story', 'simulate'].includes(phase),
-    practice: worldResults.some(r => r != null && r > 0),
-    reflect: done
-  };
-
   const totalStars = worldResults.reduce((a, b) => a + (b || 0), 0);
+  const hasProgress = xp > 0 || totalStars > 0 || simCompleted.some(Boolean);
 
   const toggleMute = () => {
     setMutedState(m => {
@@ -35,10 +29,10 @@ export function App() {
     });
   };
 
-  // Completely reset user progress whenever entering or restarting the module
   const resetProgress = () => {
     stopNarration();
     setXp(0);
+    setSimCompleted([false, false, false]);
     setWorldResults(Array(10).fill(null));
     setBestStreak(0);
     setDone(false);
@@ -51,57 +45,63 @@ export function App() {
     setPhase('intro');
   };
 
-  // Stable reference: prevents the story slide effect (and its narration) from re-running on every App render
   const handleSlideChange = useCallback((current, total) => {
     setStorySlideInfo(prev => (prev && prev.current === current && prev.total === total ? prev : { current, total }));
   }, []);
 
-  const goPhase = (key) => {
+  const goPhase = key => {
     if (key !== 'story') setStorySlideInfo(null);
-    if (key === 'practice') {
-      setPhase('practice-worlds');
+    if (key === 'play' || key === 'practice') {
+      setPhase('play-worlds');
     } else {
       setPhase(key);
     }
+  };
+
+  const completeStation = idx => {
+    setSimCompleted(prev => {
+      const next = [...prev];
+      next[idx] = true;
+      return next;
+    });
   };
 
   const finishQuiz = (idx, starsEarned) => {
     if (starsEarned != null) {
       setWorldResults(prev => {
         const next = [...prev];
-        next[idx] = starsEarned;
+        next[idx] = Math.max(next[idx] || 0, starsEarned);
         return next;
       });
-      setBestStreak(b => Math.max(b, starsEarned));
     }
-    setPhase('practice-worlds');
+    setPhase('play-worlds');
   };
 
   return (
     <div className="app-container w-screen h-screen">
-      {/* Top Navbar (Hidden on Intro Phase as requested) */}
-      {phase !== 'intro' && (
+      {/* Top Navbar (Hidden on Intro & Celebration screens) */}
+      {phase !== 'intro' && !done && (
         <TopNav
-          phase={phase === 'practice-quiz' || phase === 'practice-worlds' ? 'practice' : phase}
-          completed={completed}
+          phase={phase === 'play-quiz' || phase === 'play-worlds' ? 'play' : phase}
           muted={muted}
           onToggleMute={toggleMute}
-          onHome={() => {
-            resetProgress();
-            setPhase('intro');
-          }}
+          onHome={reset}
           onGoPhase={goPhase}
           slideInfo={phase === 'story' ? storySlideInfo : null}
+          hasProgress={hasProgress}
         />
       )}
 
-      {/* Main Viewport Content Area */}
-      <main className={`flex-1 min-h-0 flex flex-col relative overflow-hidden ${phase !== 'intro' ? 'pt-12' : ''}`}>
+      {/* Main Viewport Content Area (dynamically padded by --header-h via .app-main) */}
+      <main className={`flex-1 min-h-0 flex flex-col relative overflow-hidden ${phase !== 'intro' && !done ? 'app-main' : ''}`}>
         {phase === 'intro' && (
-          <IntroModal onBegin={() => {
-            resetProgress();
-            setPhase('wonder');
-          }} />
+          <IntroModal
+            muted={muted}
+            onBegin={() => {
+              resetProgress();
+              setPhase('wonder');
+            }}
+          />
         )}
 
         {phase === 'wonder' && (
@@ -120,25 +120,32 @@ export function App() {
         )}
 
         {phase === 'simulate' && (
-          <SimulatePhase muted={muted} onNext={() => setPhase('practice-worlds')} />
+          <SimulatePhase
+            muted={muted}
+            simCompleted={simCompleted}
+            onCompleteStation={completeStation}
+            onNext={() => setPhase('play-worlds')}
+          />
         )}
 
-        {phase === 'practice-worlds' && !done && (
-          <PracticeWorldSelect
+        {phase === 'play-worlds' && !done && (
+          <PlayWorldSelect
+            muted={muted}
             worldResults={worldResults}
             onPlay={i => {
               setActiveWorld(i);
-              setPhase('practice-quiz');
+              setPhase('play-quiz');
             }}
             onGoReflect={() => setPhase('reflect')}
           />
         )}
 
-        {phase === 'practice-quiz' && (
-          <PracticeQuiz
+        {phase === 'play-quiz' && (
+          <PlayQuiz
             worldIndex={activeWorld}
             muted={muted}
             addXp={n => setXp(x => x + n)}
+            onStreak={s => setBestStreak(b => Math.max(b, s))}
             onFinish={finishQuiz}
           />
         )}
@@ -158,6 +165,7 @@ export function App() {
           <CelebrationScreen
             xp={xp}
             stars={totalStars}
+            muted={muted}
             onRestart={reset}
           />
         )}

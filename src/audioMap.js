@@ -1,8 +1,7 @@
 /* =========================================================================
-   AUDIO MAP — Mapping fixed text keys to audio files or speech text
-   Every line here is (a) shown/heard in the UI and (b) pre-generated offline
-   by `npm run generate-audio` (scripts/generate_audio.js) into
-   public/assets/audio/<key>.mp3.  Paragraph + question text ONLY — never titles.
+   AUDIO MAP — Pre-generated ElevenLabs "Alice" MP3 Assets
+   Every entry below maps to an existing static Alice .mp3 file in
+   public/assets/audio/<key>.mp3.
    ========================================================================= */
 const f = key => `/assets/audio/${key}.mp3`;
 
